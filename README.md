@@ -21,7 +21,7 @@ prompts/                 YAML prompt sets
 models/                  Notes/assets for local model management
 tests/                   Unit and functional tests
 evaluations/             Evaluation rubrics and future judge assets
-results/                 Generated benchmark outputs, grouped by model name
+results/                 Generated benchmark outputs, grouped by prompt set, model, and run
 scripts/                 Thin executable scripts
 docs/                    Architecture and result interpretation notes
 ```
@@ -42,8 +42,8 @@ Copy the environment example and fill only the providers you use:
 cp .env.example .env
 ```
 
-The code does not read `.env` automatically; either export variables in your shell or load them
-with your preferred environment manager. API keys must not be committed.
+The CLI reads `.env` automatically when it is present in the current working directory. Values
+already exported in your shell take precedence over `.env`. API keys must not be committed.
 
 Models are configured in `configs/models.yaml`. Each entry includes:
 
@@ -95,8 +95,11 @@ Run every configured model:
 python run_benchmark.py --models all --prompt-set basic
 ```
 
-Outputs are written under `results/<model-name>/` as JSON, CSV, and Markdown.
-For example, Gemma via LM Studio writes to `results/gemma-4-e4b-lmstudio/`.
+Outputs are written under `results/<prompt-set>/<model-name>/<run-name>/`. Each run includes
+`summary.json`, `summary.csv`, `summary.md`, and one directory per prompt containing
+`result.json` and `response.md`.
+For example, Gemma via LM Studio with the developer prompt set writes to
+`results/developer/gemma-4-e4b-lmstudio/<run-name>/`.
 
 ## Run Tests
 

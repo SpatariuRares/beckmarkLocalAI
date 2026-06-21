@@ -1,10 +1,15 @@
 # Results
 
-Each benchmark run writes three files under `results/<model-name>/`:
+Each benchmark run writes summary files under `results/<prompt-set>/<model-name>/<run-name>/`:
 
-- JSON: full machine-readable rows, including response text.
-- CSV: spreadsheet-friendly rows.
-- Markdown: compact summary table for human review.
+- `summary.json`: full machine-readable rows, including response text.
+- `summary.csv`: spreadsheet-friendly rows.
+- `summary.md`: compact summary table for human review.
+
+The same run directory also contains one subdirectory per prompt:
+
+- `result.json`: machine-readable result for that prompt.
+- `response.md`: human-readable prompt result with metadata, error, and response text.
 
 Important columns:
 

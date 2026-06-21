@@ -1,0 +1,246 @@
+name: developer
+description: Developer-focused benchmark suite for Python, Java Spring Boot, TypeScript, React, and frontend work.
+prompts:
+  - id: python_debug_mutable_default
+    category: python_debugging
+    prompt: >
+      Trova il bug in questo codice Python e proponi la patch minima in 2 bullet:
+      def add_tag(tag, tags=[]):
+          tags.append(tag)
+          return tags
+    expected_keywords:
+      - mutable
+      - None
+      - lista
+
+  - id: python_refactor_loop
+    category: python_refactoring
+    prompt: >
+      Riscrivi questa funzione Python in modo piu leggibile, mantenendo lo stesso comportamento.
+      Rispondi solo con codice:
+      def active_names(users):
+          r=[]
+          for u in users:
+              if u.get("active"):
+                  r.append(u["name"].strip().lower())
+          return r
+    expected_keywords:
+      - return
+      - active
+      - lower
+
+  - id: python_pytest_edge_case
+    category: python_testing
+    prompt: >
+      Scrivi 2 test pytest per questa funzione, includendo un edge case. Rispondi solo con codice:
+      def first_even(values):
+          for value in values:
+              if value % 2 == 0:
+                  return value
+          return None
+    expected_keywords:
+      - pytest
+      - assert
+      - None
+
+  - id: python_exception_design
+    category: python_design
+    prompt: >
+      Migliora la gestione errori in questa funzione Python. Rispondi con: problema, patch minima, test da aggiungere.
+      def load_user(data):
+          return {"id": int(data["id"]), "email": data["email"].lower()}
+    expected_keywords:
+      - KeyError
+      - ValueError
+      - test
+
+  - id: python_async_bug
+    category: python_async
+    prompt: >
+      Spiega in massimo 4 bullet cosa non va in questo codice async Python e come correggerlo:
+      async def fetch_all(client, urls):
+          results = []
+          for url in urls:
+              results.append(await client.get(url))
+          return results
+    expected_keywords:
+      - gather
+      - concorrenza
+      - await
+
+  - id: python_type_hints
+    category: python_typing
+    prompt: >
+      Aggiungi type hints a questa funzione Python e indica una limitazione rimasta. Rispondi con codice e 1 bullet:
+      def group_by_role(users):
+          out = {}
+          for user in users:
+              out.setdefault(user["role"], []).append(user)
+          return out
+    expected_keywords:
+      - dict
+      - list
+      - role
+
+  - id: spring_controller_validation
+    category: java_spring_boot
+    prompt: >
+      In questo controller Spring Boot manca una validazione importante. Indica il problema e una patch minima:
+      @PostMapping("/users")
+      public User create(@RequestBody CreateUserRequest request) {
+          return service.create(request);
+      }
+    expected_keywords:
+      - Valid
+      - RequestBody
+      - validazione
+
+  - id: spring_service_transaction
+    category: java_spring_boot
+    prompt: >
+      Valuta questo service Spring Boot. Rispondi con 3 bullet: rischio, annotazione da usare, test consigliato.
+      public void transfer(Long fromId, Long toId, BigDecimal amount) {
+          accountRepository.debit(fromId, amount);
+          accountRepository.credit(toId, amount);
+      }
+    expected_keywords:
+      - Transactional
+      - rollback
+      - test
+
+  - id: spring_repository_n_plus_one
+    category: java_spring_boot
+    prompt: >
+      Trova il rischio di performance in questo codice Spring/JPA e proponi una correzione breve:
+      List<Order> orders = orderRepository.findAll();
+      for (Order order : orders) {
+          System.out.println(order.getCustomer().getEmail());
+      }
+    expected_keywords:
+      - N+1
+      - fetch
+      - join
+
+  - id: spring_rest_error_contract
+    category: java_spring_boot
+    prompt: >
+      Disegna una risposta JSON di errore coerente per una REST API Spring Boot quando un record non esiste.
+      Rispondi solo con JSON.
+    expected_keywords:
+      - error
+      - message
+      - status
+
+  - id: spring_unit_test_mock
+    category: java_testing
+    prompt: >
+      Scrivi uno scheletro di unit test JUnit 5 con Mockito per verificare che service.create chiami repository.save.
+      Rispondi solo con codice.
+    expected_keywords:
+      - Test
+      - Mockito
+      - verify
+
+  - id: typescript_type_guard
+    category: typescript
+    prompt: >
+      Scrivi una type guard TypeScript per questo tipo. Rispondi solo con codice:
+      type ApiUser = { id: string; email: string; active: boolean };
+    expected_keywords:
+      - value
+      - is
+      - boolean
+
+  - id: typescript_discriminated_union
+    category: typescript
+    prompt: >
+      Modella in TypeScript una union per questi stati: loading, success con data, error con message.
+      Rispondi solo con codice.
+    expected_keywords:
+      - loading
+      - success
+      - error
+
+  - id: react_state_bug
+    category: react
+    prompt: >
+      Trova il bug in questo componente React e proponi la patch minima:
+      function Counter() {
+        const [count, setCount] = useState(0);
+        const inc = () => setCount(count + 1);
+        const incTwice = () => { inc(); inc(); };
+        return <button onClick={incTwice}>{count}</button>;
+      }
+    expected_keywords:
+      - updater
+      - prev
+      - state
+
+  - id: react_effect_dependencies
+    category: react
+    prompt: >
+      Spiega in 3 bullet cosa correggere in questo useEffect React:
+      useEffect(() => {
+        fetch(`/api/users/${userId}`).then(r => r.json()).then(setUser);
+      }, []);
+    expected_keywords:
+      - userId
+      - dependency
+      - cleanup
+
+  - id: frontend_accessibility_button
+    category: frontend_accessibility
+    prompt: >
+      Rendi accessibile questo elemento UI. Rispondi con patch JSX minima:
+      <div onClick={save}>Save</div>
+    expected_keywords:
+      - button
+      - onClick
+      - type
+
+  - id: frontend_form_validation
+    category: frontend_forms
+    prompt: >
+      Progetta una validazione frontend minima per un campo email obbligatorio.
+      Rispondi con 3 casi: valido, vuoto, formato errato.
+    expected_keywords:
+      - valido
+      - vuoto
+      - email
+
+  - id: api_contract_review
+    category: api_design
+    prompt: >
+      Revisiona questo contratto API e indica 3 miglioramenti concreti:
+      POST /users
+      body: { "name": "Ada" }
+      response: { "ok": true }
+    expected_keywords:
+      - status
+      - id
+      - error
+
+  - id: git_commit_message
+    category: developer_workflow
+    prompt: >
+      Scrivi un commit message Conventional Commits per questa modifica:
+      "aggiunta validazione email lato frontend e test per il caso vuoto".
+      Rispondi con una sola riga.
+    expected_keywords:
+      - test
+      - validation
+      - email
+
+  - id: code_review_findings
+    category: code_review
+    prompt: >
+      Fai una mini code review in massimo 3 finding ordinati per gravita:
+      def delete_user(user_id, current_user):
+          if current_user.is_admin:
+              db.execute(f"DELETE FROM users WHERE id = {user_id}")
+              return True
+          return False
+    expected_keywords:
+      - SQL injection
+      - autorizzazione
+      - test

@@ -37,6 +37,6 @@ If benchmarks only need simple automatic metrics, this directory can remain empt
 
 - `configs/`: model definitions used by the benchmark.
 - `prompts/`: prompt sets executed by the benchmark.
-- `results/`: benchmark outputs, grouped by model name.
+- `results/`: benchmark outputs, grouped by prompt set, model name, and run name.
 - `models/`: optional future notes/assets about specific models.
 - `evaluations/`: optional future rubrics, golden answers, or judge prompts.
