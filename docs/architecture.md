@@ -16,3 +16,6 @@ The default runtime deliberately avoids provider SDKs. OpenAI-compatible, Ollama
 and Hugging Face calls use HTTP through Python's standard library. If a provider needs a
 special API shape, add a new adapter under `ai_model_bench/providers/` and register it in
 `ai_model_bench/providers/factory.py`.
+
+See `docs/future-structure-notes.md` for the intended future use of the currently lightweight
+`models/` and `evaluations/` directories.
