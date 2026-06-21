@@ -1,6 +1,6 @@
 # Results
 
-Each benchmark run writes three files to `results/`:
+Each benchmark run writes three files under `results/<model-name>/`:
 
 - JSON: full machine-readable rows, including response text.
 - CSV: spreadsheet-friendly rows.

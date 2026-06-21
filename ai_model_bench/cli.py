@@ -5,8 +5,18 @@ from pathlib import Path
 
 from ai_model_bench.benchmark import BenchmarkRunner
 from ai_model_bench.config import load_models, load_prompt_set
+from ai_model_bench.models import BenchmarkResult
 from ai_model_bench.registry import ModelRegistry
 from ai_model_bench.results import write_results
+
+
+def grouped_results_by_model(
+    results: list[BenchmarkResult],
+) -> dict[str, list[BenchmarkResult]]:
+    grouped: dict[str, list[BenchmarkResult]] = {}
+    for result in results:
+        grouped.setdefault(result.model_name, []).append(result)
+    return grouped
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -15,7 +25,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--prompt-set", default="basic", help="Prompt set name under prompts/ without .yaml.")
     parser.add_argument("--config", default="configs/models.yaml", help="Path to model configuration YAML.")
     parser.add_argument("--prompts-dir", default="prompts", help="Directory containing prompt set YAML files.")
-    parser.add_argument("--results-dir", default="results", help="Directory where benchmark outputs are written.")
+    parser.add_argument(
+        "--results-dir",
+        default="results",
+        help="Root directory for benchmark outputs. Files are written under <results-dir>/<model-name>/.",
+    )
     parser.add_argument("--run-name", default=None, help="Optional output file stem.")
     args = parser.parse_args(argv)
 
@@ -29,11 +43,16 @@ def main(argv: list[str] | None = None) -> int:
     prompts = load_prompt_set(prompts_path)
 
     results = BenchmarkRunner().run(selected_models, prompts)
-    paths = write_results(results, args.results_dir, args.run_name)
+    grouped_paths = {}
+    for model_name, model_results in grouped_results_by_model(results).items():
+        output_dir = Path(args.results_dir) / model_name
+        grouped_paths[model_name] = write_results(model_results, output_dir, args.run_name)
 
     print("Benchmark complete.")
-    for kind, path in paths.items():
-        print(f"{kind}: {path}")
+    for model_name, paths in grouped_paths.items():
+        print(f"model: {model_name}")
+        for kind, path in paths.items():
+            print(f"{kind}: {path}")
     return 0
 
 

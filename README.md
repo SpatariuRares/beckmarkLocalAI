@@ -21,7 +21,7 @@ prompts/                 YAML prompt sets
 models/                  Notes/assets for local model management
 tests/                   Unit and functional tests
 evaluations/             Evaluation rubrics and future judge assets
-results/                 Generated benchmark outputs
+results/                 Generated benchmark outputs, grouped by model name
 scripts/                 Thin executable scripts
 docs/                    Architecture and result interpretation notes
 ```
@@ -95,7 +95,8 @@ Run every configured model:
 python run_benchmark.py --models all --prompt-set basic
 ```
 
-Outputs are written to `results/` as JSON, CSV, and Markdown.
+Outputs are written under `results/<model-name>/` as JSON, CSV, and Markdown.
+For example, Gemma via LM Studio writes to `results/gemma-4-e4b-lmstudio/`.
 
 ## Run Tests
 
