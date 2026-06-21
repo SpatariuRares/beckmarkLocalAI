@@ -1,0 +1,120 @@
+# AI Model Bench
+
+AI Model Bench is a Python repository for registering, running, and comparing local and remote
+AI models through a common benchmark workflow.
+
+It supports:
+
+- local models exposed by Ollama or LM Studio
+- OpenAI-compatible remote APIs
+- Hugging Face Inference API models
+- deterministic mock models for offline tests and CI
+- JSON, CSV, and Markdown benchmark outputs
+
+## Repository Structure
+
+```text
+ai_model_bench/          Python package: config, registry, providers, runner, result writers
+ai_model_bench/providers Provider adapters isolated from benchmark orchestration
+configs/                 YAML model registry
+prompts/                 YAML prompt sets
+models/                  Notes/assets for local model management
+tests/                   Unit and functional tests
+evaluations/             Evaluation rubrics and future judge assets
+results/                 Generated benchmark outputs
+scripts/                 Thin executable scripts
+docs/                    Architecture and result interpretation notes
+```
+
+## Install
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+## Configure
+
+Copy the environment example and fill only the providers you use:
+
+```bash
+cp .env.example .env
+```
+
+The code does not read `.env` automatically; either export variables in your shell or load them
+with your preferred environment manager. API keys must not be committed.
+
+Models are configured in `configs/models.yaml`. Each entry includes:
+
+- `name`: benchmark name used by the CLI
+- `provider`: adapter name, such as `mock`, `ollama`, `openai-compatible`, `lm-studio`, or `huggingface-inference`
+- `model`: provider model identifier
+- `endpoint`: URL or environment variable reference like `$OPENAI_BASE_URL`
+- `api_key_env`: environment variable name containing the API key
+- `parameters`: provider-specific generation options
+- `cost`: optional pricing used for estimated cost
+- `notes`: operational notes
+
+## Add A Model
+
+Add a new entry to `configs/models.yaml`:
+
+```yaml
+- name: my-local-model
+  provider: ollama
+  model: llama3
+  model_type: chat
+  endpoint: $OLLAMA_BASE_URL
+  timeout_seconds: 120
+  retry_count: 1
+  parameters:
+    temperature: 0.2
+```
+
+For a provider with a different API shape, add an adapter implementing `ModelProvider` under
+`ai_model_bench/providers/` and register it in `ai_model_bench/providers/factory.py`.
+
+## Run Benchmarks
+
+Run the offline mock model:
+
+```bash
+python run_benchmark.py --models mock-local --prompt-set basic
+```
+
+Run multiple models:
+
+```bash
+python run_benchmark.py --models llama3,gpt-4o --prompt-set basic
+```
+
+Run every configured model:
+
+```bash
+python run_benchmark.py --models all --prompt-set basic
+```
+
+Outputs are written to `results/` as JSON, CSV, and Markdown.
+
+## Run Tests
+
+```bash
+pytest
+```
+
+The test suite is offline by default and uses the mock provider, so it does not require API keys
+or local model servers.
+
+## Interpret Results
+
+The benchmark records:
+
+- response quality from a deterministic heuristic score between 0 and 1
+- response latency in seconds
+- estimated cost when token pricing is configured
+- output length in characters
+- token estimates or provider usage tokens when available
+- provider errors and timeouts as failed result rows
+
+See `docs/results.md` for column details and caveats.

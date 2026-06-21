@@ -1,0 +1,31 @@
+name: basic
+description: Small smoke-test prompt set for comparative model benchmarking.
+prompts:
+  - id: summarize_short
+    category: summarization
+    prompt: >
+      Riassumi in tre punti i vantaggi e gli svantaggi di usare modelli AI locali
+      rispetto a modelli via API.
+    expected_keywords:
+      - locali
+      - API
+      - costo
+
+  - id: code_reasoning
+    category: coding
+    prompt: >
+      Spiega cosa fa questa funzione Python e indica un possibile caso limite:
+      def normalize(items): return [str(item).strip().lower() for item in items if item]
+    expected_keywords:
+      - string
+      - lower
+      - None
+
+  - id: structured_answer
+    category: formatting
+    prompt: >
+      Rispondi in JSON con due campi: "risk" e "mitigation".
+      Il tema è: chiamate API a modelli esterni in un benchmark automatico.
+    expected_keywords:
+      - risk
+      - mitigation
