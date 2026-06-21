@@ -54,6 +54,22 @@ models:
       max_tokens: 512
     notes: LM Studio exposes an OpenAI-compatible local endpoint.
 
+  - name: gemma-4-e4b-lmstudio
+    provider: lm-studio
+    model: google/gemma-4-e4b
+    model_type: chat
+    endpoint: $LM_STUDIO_BASE_URL
+    timeout_seconds: 120
+    retry_count: 1
+    parameters:
+      temperature: 0.2
+      max_tokens: 2048
+    cost:
+      input_per_1k: 0
+      output_per_1k: 0
+      currency: USD
+    notes: Local LM Studio model. Requires LM Studio server running and this model loaded.
+
   - name: hf-mistral
     provider: huggingface-inference
     model: mistralai/Mistral-7B-Instruct-v0.3
