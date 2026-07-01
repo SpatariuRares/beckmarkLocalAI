@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -21,18 +22,41 @@ def load_yaml(path: Path) -> dict[str, Any]:
     return data
 
 
-def load_models(path: str | Path) -> list[ModelConfig]:
-    data = load_yaml(Path(path))
-    raw_models = data.get("models")
-    if not isinstance(raw_models, list):
-        raise ConfigError("Model configuration must contain a 'models' list")
+def load_json(path: Path) -> dict[str, Any]:
+    if not path.exists():
+        raise ConfigError(f"Configuration file not found: {path}")
 
-    models: list[ModelConfig] = []
-    for index, raw in enumerate(raw_models):
-        if not isinstance(raw, dict):
-            raise ConfigError(f"Model entry at index {index} must be an object")
-        models.append(_parse_model(raw, index))
-    return models
+    with path.open("r", encoding="utf-8") as handle:
+        try:
+            data = json.load(handle)
+        except json.JSONDecodeError as error:
+            raise ConfigError(f"Invalid JSON in {path}: {error}") from error
+
+    if not isinstance(data, dict):
+        raise ConfigError(f"Expected a JSON object in {path}")
+    return data
+
+
+def load_models(path: str | Path) -> list[ModelConfig]:
+    """Load model configurations from a directory of per-model JSON files.
+
+    Each `<name>.json` file describes one model; the file stem is the model
+    name unless the file sets an explicit "name" field. A path to a single
+    JSON file loads just that model.
+    """
+    root = Path(path)
+    if root.is_dir():
+        files = sorted(root.glob("*.json"))
+        if not files:
+            raise ConfigError(f"No model JSON files found in {root}")
+        return [_load_model_file(file) for file in files]
+    return [_load_model_file(root)]
+
+
+def _load_model_file(path: Path) -> ModelConfig:
+    raw = load_json(path)
+    raw.setdefault("name", path.stem)
+    return _parse_model(raw, path)
 
 
 def load_prompt_set(path: str | Path) -> list[PromptCase]:
@@ -64,15 +88,15 @@ def load_prompt_set(path: str | Path) -> list[PromptCase]:
     return prompts
 
 
-def _parse_model(raw: dict[str, Any], index: int) -> ModelConfig:
-    context = f"models[{index}]"
+def _parse_model(raw: dict[str, Any], path: Path) -> ModelConfig:
+    context = str(path)
     cost_raw = raw.get("cost") or {}
     if not isinstance(cost_raw, dict):
-        raise ConfigError(f"{context}.cost must be an object")
+        raise ConfigError(f"{context}: cost must be an object")
 
     parameters = raw.get("parameters") or {}
     if not isinstance(parameters, dict):
-        raise ConfigError(f"{context}.parameters must be an object")
+        raise ConfigError(f"{context}: parameters must be an object")
 
     return ModelConfig(
         name=_required_string(raw, "name", context),
@@ -96,7 +120,7 @@ def _parse_model(raw: dict[str, Any], index: int) -> ModelConfig:
 def _required_string(raw: dict[str, Any], key: str, context: str) -> str:
     value = raw.get(key)
     if not isinstance(value, str) or not value.strip():
-        raise ConfigError(f"{context}.{key} must be a non-empty string")
+        raise ConfigError(f"{context}: '{key}' must be a non-empty string")
     return value
 
 

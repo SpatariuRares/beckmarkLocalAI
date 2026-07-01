@@ -1,0 +1,11 @@
+{
+  "provider": "mock",
+  "model": "deterministic-mock",
+  "model_type": "chat",
+  "timeout_seconds": 5,
+  "retry_count": 0,
+  "parameters": {
+    "temperature": 0
+  },
+  "notes": "Offline deterministic model for smoke tests and CI."
+}

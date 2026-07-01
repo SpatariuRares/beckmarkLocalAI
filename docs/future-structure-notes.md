@@ -4,7 +4,7 @@
 
 ## `models/`
 
-Runtime model configuration lives in `configs/models.yaml`, not in `models/`.
+Runtime model configuration lives in `configs/models/` (one JSON file per model), not in `models/`.
 
 Use `models/` later only for model-specific notes or assets that should not be mixed with
 benchmark code or runtime configuration.

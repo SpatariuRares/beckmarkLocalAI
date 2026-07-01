@@ -1,3 +1,4 @@
+import json
 import os
 from pathlib import Path
 
@@ -53,15 +54,10 @@ def test_load_env_file_does_not_override_exported_values(
 def test_main_writes_results_under_prompt_model_and_run(
     tmp_path: Path, monkeypatch
 ) -> None:
-    config = tmp_path / "models.yaml"
-    config.write_text(
-        """
-models:
-  - name: mock-local
-    provider: mock
-    model: deterministic
-    model_type: chat
-""",
+    config_dir = tmp_path / "models"
+    config_dir.mkdir()
+    (config_dir / "mock-local.json").write_text(
+        json.dumps({"provider": "mock", "model": "deterministic", "model_type": "chat"}),
         encoding="utf-8",
     )
     prompts_dir = tmp_path / "prompts"
@@ -86,7 +82,7 @@ prompts:
             "--prompt-set",
             "developer",
             "--config",
-            str(config),
+            str(config_dir),
             "--prompts-dir",
             str(prompts_dir),
             "--results-dir",

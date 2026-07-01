@@ -49,7 +49,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run AI model benchmarks.")
     parser.add_argument("--models", required=True, help="Comma-separated model names or 'all'.")
     parser.add_argument("--prompt-set", default="basic", help="Prompt set name under prompts/ without .yaml.")
-    parser.add_argument("--config", default="configs/models.yaml", help="Path to model configuration YAML.")
+    parser.add_argument(
+        "--config",
+        default="configs/models",
+        help="Directory of per-model JSON files, or path to a single model JSON file.",
+    )
     parser.add_argument("--prompts-dir", default="prompts", help="Directory containing prompt set YAML files.")
     parser.add_argument(
         "--results-dir",

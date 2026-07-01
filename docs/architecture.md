@@ -2,7 +2,7 @@
 
 The repository separates five concerns:
 
-1. Model configuration in `configs/models.yaml`.
+1. Model configuration in `configs/models/`, one JSON file per model.
 2. Prompt sets in `prompts/*.yaml`.
 3. Provider adapters in `ai_model_bench/providers/`.
 4. Benchmark orchestration in `ai_model_bench/benchmark.py`.

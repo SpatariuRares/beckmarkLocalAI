@@ -1,0 +1,19 @@
+{
+  "provider": "openai-compatible",
+  "model": "gpt-4o",
+  "model_type": "chat",
+  "endpoint": "$OPENAI_BASE_URL",
+  "api_key_env": "OPENAI_API_KEY",
+  "timeout_seconds": 60,
+  "retry_count": 2,
+  "parameters": {
+    "temperature": 0.2,
+    "max_tokens": 512
+  },
+  "cost": {
+    "input_per_1k": 0.005,
+    "output_per_1k": 0.015,
+    "currency": "USD"
+  },
+  "notes": "OpenAI Chat Completions compatible endpoint. Update pricing as needed."
+}

@@ -1,0 +1,13 @@
+{
+  "provider": "lm-studio",
+  "model": "local-model",
+  "model_type": "chat",
+  "endpoint": "$LM_STUDIO_BASE_URL",
+  "timeout_seconds": 120,
+  "retry_count": 1,
+  "parameters": {
+    "temperature": 0.2,
+    "max_tokens": 512
+  },
+  "notes": "LM Studio exposes an OpenAI-compatible local endpoint."
+}

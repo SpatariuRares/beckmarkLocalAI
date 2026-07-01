@@ -16,7 +16,7 @@ It supports:
 ```text
 ai_model_bench/          Python package: config, registry, providers, runner, result writers
 ai_model_bench/providers Provider adapters isolated from benchmark orchestration
-configs/                 YAML model registry
+configs/models/          Model registry, one JSON file per model
 prompts/                 YAML prompt sets
 models/                  Notes/assets for local model management
 tests/                   Unit and functional tests
@@ -45,9 +45,10 @@ cp .env.example .env
 The CLI reads `.env` automatically when it is present in the current working directory. Values
 already exported in your shell take precedence over `.env`. API keys must not be committed.
 
-Models are configured in `configs/models.yaml`. Each entry includes:
+Models are configured in `configs/models/`, one JSON file per model. The file name (without
+`.json`) is the model name used by the CLI, e.g. `configs/models/gpt-4o.json` defines the
+`gpt-4o` model. Each file includes:
 
-- `name`: benchmark name used by the CLI
 - `provider`: adapter name, such as `mock`, `ollama`, `openai-compatible`, `lm-studio`, or `huggingface-inference`
 - `model`: provider model identifier
 - `endpoint`: URL or environment variable reference like `$OPENAI_BASE_URL`
@@ -58,18 +59,20 @@ Models are configured in `configs/models.yaml`. Each entry includes:
 
 ## Add A Model
 
-Add a new entry to `configs/models.yaml`:
+Create `configs/models/my-local-model.json`:
 
-```yaml
-- name: my-local-model
-  provider: ollama
-  model: llama3
-  model_type: chat
-  endpoint: $OLLAMA_BASE_URL
-  timeout_seconds: 120
-  retry_count: 1
-  parameters:
-    temperature: 0.2
+```json
+{
+  "provider": "ollama",
+  "model": "llama3",
+  "model_type": "chat",
+  "endpoint": "$OLLAMA_BASE_URL",
+  "timeout_seconds": 120,
+  "retry_count": 1,
+  "parameters": {
+    "temperature": 0.2
+  }
+}
 ```
 
 For a provider with a different API shape, add an adapter implementing `ModelProvider` under

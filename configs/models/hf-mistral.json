@@ -1,0 +1,13 @@
+{
+  "provider": "huggingface-inference",
+  "model": "mistralai/Mistral-7B-Instruct-v0.3",
+  "model_type": "text-generation",
+  "api_key_env": "HUGGINGFACE_API_KEY",
+  "timeout_seconds": 120,
+  "retry_count": 1,
+  "parameters": {
+    "max_new_tokens": 512,
+    "temperature": 0.2
+  },
+  "notes": "Uses the Hugging Face Inference API."
+}
